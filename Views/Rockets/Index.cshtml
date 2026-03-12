@@ -1,0 +1,433 @@
+@model IEnumerable<RocketLaunchManager.Models.Rocket>
+@{
+    ViewData["Title"] = "Rockets";
+}
+
+<style>
+    @@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Exo+2:wght@300;400;500;600&display=swap');
+
+    :root {
+        --space-dark: #0a0e1a;
+        --space-navy: #0d1b2e;
+        --space-blue: #112240;
+        --accent-amber: #f5a623;
+        --accent-orange: #e8621a;
+        --accent-cyan: #00d4ff;
+        --text-primary: #e8eaf0;
+        --text-muted: #8892a4;
+        --card-bg: #111827;
+        --border-glow: rgba(245, 166, 35, 0.3);
+    }
+
+    body {
+        font-family: 'Exo 2', sans-serif;
+    }
+
+    .rockets-page {
+        min-height: 100vh;
+        background: linear-gradient(135deg, #0a0e1a 0%, #0d1b2e 50%, #0a1628 100%);
+        padding: 2rem 0;
+        position: relative;
+    }
+
+    .rockets-page::before {
+        content: '';
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-image:
+            radial-gradient(1px 1px at 20% 30%, rgba(255, 255, 255, 0.4) 0%, transparent 100%),
+            radial-gradient(1px 1px at 80% 10%, rgba(255, 255, 255, 0.3) 0%, transparent 100%),
+            radial-gradient(1px 1px at 50% 60%, rgba(255, 255, 255, 0.2) 0%, transparent 100%),
+            radial-gradient(1px 1px at 10% 80%, rgba(255, 255, 255, 0.3) 0%, transparent 100%),
+            radial-gradient(1px 1px at 90% 70%, rgba(255, 255, 255, 0.2) 0%, transparent 100%);
+        pointer-events: none;
+        z-index: 0;
+    }
+
+    .page-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 2rem;
+        padding-bottom: 1.5rem;
+        border-bottom: 1px solid rgba(245, 166, 35, 0.2);
+        position: relative;
+        z-index: 1;
+    }
+
+    .page-title {
+        font-family: 'Orbitron', monospace;
+        font-weight: 900;
+        font-size: 2.2rem;
+        color: var(--text-primary);
+        letter-spacing: 3px;
+        text-transform: uppercase;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        text-shadow: 0 0 20px rgba(245, 166, 35, 0.4);
+    }
+
+    .page-title .title-icon {
+        font-size: 2rem;
+        filter: drop-shadow(0 0 8px var(--accent-amber));
+    }
+
+    .page-title .title-accent {
+        color: var(--accent-amber);
+    }
+
+    .btn-launch {
+        font-family: 'Orbitron', monospace;
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        padding: 0.65rem 1.5rem;
+        background: linear-gradient(135deg, var(--accent-amber), var(--accent-orange));
+        border: none;
+        color: #000;
+        border-radius: 4px;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(245, 166, 35, 0.35);
+    }
+
+    .btn-launch:hover {
+        background: linear-gradient(135deg, #ffc040, var(--accent-amber));
+        color: #000;
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(245, 166, 35, 0.5);
+    }
+
+    .rockets-table-wrapper {
+        background: var(--card-bg);
+        border: 1px solid rgba(245, 166, 35, 0.15);
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+        position: relative;
+        z-index: 1;
+    }
+
+    .rockets-table-wrapper::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: linear-gradient(90deg, transparent, var(--accent-amber), var(--accent-cyan), transparent);
+    }
+
+    .rockets-table {
+        width: 100%;
+        margin: 0;
+        border-collapse: collapse;
+        color: var(--text-primary);
+    }
+
+    .rockets-table thead {
+        background: linear-gradient(90deg, rgba(245, 166, 35, 0.08), rgba(0, 212, 255, 0.05));
+    }
+
+    .rockets-table thead th {
+        font-family: 'Orbitron', monospace;
+        font-size: 0.65rem;
+        font-weight: 700;
+        letter-spacing: 2.5px;
+        text-transform: uppercase;
+        color: var(--accent-amber);
+        padding: 1.1rem 1.25rem;
+        border-bottom: 1px solid rgba(245, 166, 35, 0.2);
+        white-space: nowrap;
+    }
+
+    .rockets-table tbody tr {
+        border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+        transition: all 0.25s ease;
+        cursor: default;
+    }
+
+    .rockets-table tbody tr:last-child {
+        border-bottom: none;
+    }
+
+    .rockets-table tbody tr:hover {
+        background: linear-gradient(90deg, rgba(245, 166, 35, 0.07), rgba(0, 212, 255, 0.04));
+        transform: none;
+        box-shadow: inset 3px 0 0 var(--accent-amber);
+    }
+
+    .rockets-table tbody td {
+        padding: 1rem 1.25rem;
+        vertical-align: middle;
+        font-size: 0.92rem;
+        font-weight: 400;
+    }
+
+    .rocket-name {
+        font-family: 'Exo 2', sans-serif;
+        font-weight: 600;
+        color: #fff;
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+    }
+
+    .rocket-name-icon {
+        font-size: 1.1rem;
+        filter: drop-shadow(0 0 4px var(--accent-amber));
+    }
+
+    .rocket-thumbnail {
+        width: 56px;
+        height: 56px;
+        object-fit: cover;
+        border-radius: 6px;
+        margin-right: 0.5rem;
+    }
+
+    .manufacturer-badge {
+        background: rgba(0, 212, 255, 0.1);
+        color: var(--accent-cyan);
+        border: 1px solid rgba(0, 212, 255, 0.25);
+        border-radius: 20px;
+        padding: 0.2rem 0.75rem;
+        font-size: 0.78rem;
+        font-weight: 500;
+        white-space: nowrap;
+    }
+
+    .metric-value {
+        color: var(--text-muted);
+        font-family: 'Exo 2', monospace;
+        font-weight: 500;
+    }
+
+    .metric-value span {
+        color: rgba(255, 255, 255, 0.5);
+        font-size: 0.78rem;
+        margin-left: 2px;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 0.4rem;
+        justify-content: flex-end;
+    }
+
+    .btn-action {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        padding: 0.4rem 0.85rem;
+        font-size: 0.75rem;
+        font-weight: 600;
+        font-family: 'Exo 2', sans-serif;
+        letter-spacing: 0.5px;
+        border-radius: 5px;
+        text-decoration: none;
+        border: 1px solid transparent;
+        transition: all 0.2s ease;
+        white-space: nowrap;
+    }
+
+    .btn-details {
+        background: rgba(0, 212, 255, 0.1);
+        color: var(--accent-cyan);
+        border-color: rgba(0, 212, 255, 0.3);
+    }
+
+    .btn-details:hover {
+        background: rgba(0, 212, 255, 0.2);
+        color: var(--accent-cyan);
+        border-color: var(--accent-cyan);
+        box-shadow: 0 0 12px rgba(0, 212, 255, 0.3);
+        transform: translateY(-1px);
+    }
+
+    .btn-edit {
+        background: rgba(245, 166, 35, 0.1);
+        color: var(--accent-amber);
+        border-color: rgba(245, 166, 35, 0.3);
+    }
+
+    .btn-edit:hover {
+        background: rgba(245, 166, 35, 0.2);
+        color: var(--accent-amber);
+        border-color: var(--accent-amber);
+        box-shadow: 0 0 12px rgba(245, 166, 35, 0.3);
+        transform: translateY(-1px);
+    }
+
+    .btn-delete {
+        background: rgba(220, 53, 69, 0.1);
+        color: #ff6b7a;
+        border-color: rgba(220, 53, 69, 0.3);
+    }
+
+    .btn-delete:hover {
+        background: rgba(220, 53, 69, 0.2);
+        color: #ff6b7a;
+        border-color: #ff6b7a;
+        box-shadow: 0 0 12px rgba(220, 53, 69, 0.3);
+        transform: translateY(-1px);
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 4rem 2rem;
+        color: var(--text-muted);
+    }
+
+    .empty-state .empty-icon {
+        font-size: 4rem;
+        opacity: 0.3;
+        display: block;
+        margin-bottom: 1rem;
+    }
+
+    .empty-state p {
+        font-family: 'Exo 2', sans-serif;
+        font-size: 1rem;
+    }
+
+    .stats-bar {
+        display: flex;
+        gap: 2rem;
+        margin-bottom: 1.5rem;
+        position: relative;
+        z-index: 1;
+    }
+
+    .stat-chip {
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 8px;
+        padding: 0.5rem 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.82rem;
+        color: var(--text-muted);
+    }
+
+    .stat-chip strong {
+        color: var(--accent-amber);
+        font-family: 'Orbitron', monospace;
+        font-size: 1rem;
+    }
+</style>
+
+<div class="rockets-page">
+    <div class="container-xl">
+        <div class="page-header">
+            <h1 class="page-title">
+                <span class="title-icon">🚀</span>
+                Rocket <span class="title-accent">Fleet</span>
+            </h1>
+            <a class="btn-launch" href="@Url.Action("Create")">
+                <svg width="14" height="14" fill="currentColor" viewBox="0 0 16 16">
+                    <path
+                    d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4z" />
+                </svg>
+                Register Rocket
+            </a>
+        </div>
+
+        <div class="stats-bar">
+            <div class="stat-chip">
+                <svg width="14" height="14" fill="currentColor" viewBox="0 0 16 16">
+                    <path
+                    d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16zm.93-9.412-1 4.705c-.07.34.029.533.304.533.194 0 .487-.07.686-.246l-.088.416c-.287.346-.92.598-1.465.598-.703 0-1.002-.422-.808-1.319l.738-3.468c.064-.293.006-.399-.287-.47l-.451-.081.082-.381 2.29-.287zM8 5.5a1 1 0 1 1 0-2 1 1 0 0 1 0 2z" />
+                </svg>
+                Total Rockets: <strong>@Model.Count()</strong>
+            </div>
+        </div>
+
+        <div class="rockets-table-wrapper">
+            <table class="rockets-table">
+                <thead>
+                    <tr>
+                        <th>Rocket Name</th>
+                        <th>Manufacturer</th>
+                        <th>Height (m)</th>
+                        <th>Diameter (m)</th>
+                        <th>Weight (kg)</th>
+                        <th style="text-align:right;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="6">
+                                <div class="empty-state">
+                                    <span class="empty-icon">🚀</span>
+                                    <p>No rockets registered yet. Add your first rocket to the fleet.</p>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var rocket in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="rocket-name">
+                                        <span class="rocket-name-icon">🚀</span>
+                                        @if (!string.IsNullOrEmpty(rocket.ImageUrl))
+                                        {
+                                            <img src="@rocket.ImageUrl" alt="@rocket.Name" class="rocket-thumbnail" />
+                                        }
+                                        @rocket.Name
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="manufacturer-badge">@rocket.Manufacturer</span>
+                                </td>
+                                <td><span class="metric-value">@rocket.Height <span>m</span></span></td>
+                                <td><span class="metric-value">@rocket.Diameter <span>m</span></span></td>
+                                <td><span class="metric-value">@rocket.Weight <span>kg</span></span></td>
+                                <td>
+                                    <div class="action-buttons">
+                                        <a class="btn-action btn-details" href="@Url.Action("Details", new { id = rocket.Id })">
+                                            <svg width="12" height="12" fill="currentColor" viewBox="0 0 16 16">
+                                                <path d="M8 9.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z" />
+                                                <path
+                                                d="M1.5 8a6.5 6.5 0 1 1 13 0 6.5 6.5 0 0 1-13 0zM8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1z" />
+                                            </svg>
+                                            Details
+                                        </a>
+                                        <a class="btn-action btn-edit" href="@Url.Action("Edit", new { id = rocket.Id })">
+                                            <svg width="12" height="12" fill="currentColor" viewBox="0 0 16 16">
+                                                <path
+                                                d="M12.146.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1 0 .708l-10 10a.5.5 0 0 1-.168.11l-5 2a.5.5 0 0 1-.65-.65l2-5a.5.5 0 0 1 .11-.168l10-10zM11.207 2.5 13.5 4.793 14.793 3.5 12.5 1.207 11.207 2.5zm1.586 3L10.5 3.207 4 9.707V10h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.293l6.5-6.5zm-9.761 5.175-.106.106-1.528 3.821 3.821-1.528.106-.106-2.293-2.293z" />
+                                            </svg>
+                                            Edit
+                                        </a>
+                                        <a class="btn-action btn-delete" href="@Url.Action("Delete", new { id = rocket.Id })">
+                                            <svg width="12" height="12" fill="currentColor" viewBox="0 0 16 16">
+                                                <path
+                                                d="M5.5 5.5A.5.5 0 0 1 6 5h4a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-.5.5H6a.5.5 0 0 1-.5-.5v-7zM4.118 4 4 4.059V5h8V4.059L11.882 4H4.118zM2.5 3h11a.5.5 0 0 1 .5.5V4h-12v-.5a.5.5 0 0 1 .5-.5z" />
+                                            </svg>
+                                            Delete
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

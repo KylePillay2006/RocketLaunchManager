@@ -1,0 +1,287 @@
+@model RocketLaunchManager.Models.Launchpad
+@{
+    ViewData["Title"] = "Launchpad Details";
+}
+
+<style>
+    @@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Exo+2:wght@300;400;500;600&display=swap');
+
+    :root {
+        --accent-amber: #f5a623;
+        --accent-orange: #e8621a;
+        --accent-cyan: #00d4ff;
+        --text-primary: #e8eaf0;
+        --text-muted: #8892a4;
+        --card-bg: #111827;
+    }
+
+    body { font-family: 'Exo 2', sans-serif; }
+
+    .details-page {
+        min-height: 100vh;
+        background: linear-gradient(135deg, #0a0e1a 0%, #0d1b2e 50%, #0a1628 100%);
+        padding: 3rem 0;
+        position: relative;
+    }
+
+    .details-page::before {
+        content: '';
+        position: fixed;
+        inset: 0;
+        background-image:
+            radial-gradient(1px 1px at 20% 30%, rgba(255,255,255,0.4) 0%, transparent 100%),
+            radial-gradient(1px 1px at 80% 10%, rgba(255,255,255,0.3) 0%, transparent 100%),
+            radial-gradient(1px 1px at 50% 60%, rgba(255,255,255,0.2) 0%, transparent 100%),
+            radial-gradient(1px 1px at 10% 80%, rgba(255,255,255,0.3) 0%, transparent 100%);
+        pointer-events: none;
+        z-index: 0;
+    }
+
+    .container-details {
+        max-width: 680px;
+        margin: 0 auto;
+        padding: 0 1.5rem;
+        position: relative;
+        z-index: 1;
+    }
+
+    .breadcrumb-nav {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 2rem;
+        font-size: 0.82rem;
+        color: var(--text-muted);
+    }
+
+    .breadcrumb-nav a { color: var(--accent-amber); text-decoration: none; font-weight: 500; }
+    .breadcrumb-nav a:hover { color: #ffc040; }
+    .breadcrumb-sep { opacity: 0.4; font-size: 0.7rem; }
+
+    /* Hero card */
+    .hero-card {
+        background: var(--card-bg);
+        border: 1px solid rgba(245,166,35,0.15);
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.05);
+        position: relative;
+        margin-bottom: 1.5rem;
+    }
+
+    .hero-card::before {
+        content: '';
+        position: absolute;
+        top: 0; left: 0; right: 0;
+        height: 2px;
+        background: linear-gradient(90deg, transparent, var(--accent-amber), var(--accent-cyan), transparent);
+    }
+
+    .hero-header {
+        padding: 2rem 2.5rem 1.5rem;
+        border-bottom: 1px solid rgba(255,255,255,0.06);
+        display: flex;
+        align-items: center;
+        gap: 1.25rem;
+    }
+
+    .pad-icon {
+        width: 60px;
+        height: 60px;
+        background: linear-gradient(135deg, rgba(245,166,35,0.15), rgba(0,212,255,0.1));
+        border: 1px solid rgba(245,166,35,0.3);
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.8rem;
+        flex-shrink: 0;
+    }
+
+    .pad-title {
+        font-family: 'Orbitron', monospace;
+        font-weight: 900;
+        font-size: 1.6rem;
+        color: var(--text-primary);
+        margin: 0 0 0.3rem;
+        letter-spacing: 1px;
+        text-shadow: 0 0 20px rgba(245,166,35,0.25);
+    }
+
+    .location-pill {
+        background: rgba(0,212,255,0.1);
+        color: var(--accent-cyan);
+        border: 1px solid rgba(0,212,255,0.25);
+        border-radius: 20px;
+        padding: 0.2rem 0.85rem;
+        font-size: 0.82rem;
+        font-weight: 500;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+    }
+
+    /* Specs grid */
+    .specs-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0;
+    }
+
+    .spec-item {
+        padding: 1.5rem 2.5rem;
+        border-right: 1px solid rgba(255,255,255,0.05);
+        border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .spec-item:nth-child(2n) { border-right: none; }
+    .spec-item:last-child, .spec-item:nth-last-child(2):nth-child(odd) { border-bottom: none; }
+    .spec-item:nth-last-child(-n+2) { border-bottom: none; }
+
+    .spec-label {
+        font-size: 0.68rem;
+        font-weight: 600;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        color: var(--text-muted);
+        margin-bottom: 0.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+    }
+
+    .spec-value {
+        font-family: 'Orbitron', monospace;
+        font-size: 1.6rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        line-height: 1;
+    }
+
+    .spec-unit {
+        font-family: 'Exo 2', sans-serif;
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        font-weight: 400;
+        margin-left: 4px;
+    }
+
+    .spec-value-text {
+        font-family: 'Exo 2', sans-serif;
+        font-size: 1rem;
+        font-weight: 600;
+        color: var(--text-primary);
+    }
+
+    /* Actions */
+    .detail-actions {
+        display: flex;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+    }
+
+    .btn-action-lg {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.7rem 1.6rem;
+        font-family: 'Exo 2', sans-serif;
+        font-size: 0.85rem;
+        font-weight: 600;
+        border-radius: 8px;
+        text-decoration: none;
+        border: 1px solid transparent;
+        transition: all 0.25s ease;
+    }
+
+    .btn-edit-lg {
+        background: rgba(245,166,35,0.1);
+        color: var(--accent-amber);
+        border-color: rgba(245,166,35,0.3);
+    }
+
+    .btn-edit-lg:hover {
+        background: rgba(245,166,35,0.2);
+        color: var(--accent-amber);
+        border-color: var(--accent-amber);
+        box-shadow: 0 0 16px rgba(245,166,35,0.3);
+        transform: translateY(-2px);
+    }
+
+    .btn-delete-lg {
+        background: rgba(220,53,69,0.1);
+        color: #ff6b7a;
+        border-color: rgba(220,53,69,0.3);
+    }
+
+    .btn-delete-lg:hover {
+        background: rgba(220,53,69,0.2);
+        color: #ff6b7a;
+        border-color: #ff6b7a;
+        box-shadow: 0 0 16px rgba(220,53,69,0.3);
+        transform: translateY(-2px);
+    }
+
+    .btn-back {
+        background: rgba(255,255,255,0.05);
+        color: var(--text-muted);
+        border-color: rgba(255,255,255,0.1);
+    }
+
+    .btn-back:hover {
+        background: rgba(255,255,255,0.1);
+        color: var(--text-primary);
+        border-color: rgba(255,255,255,0.2);
+    }
+</style>
+
+<div class="details-page">
+    <div class="container-details">
+
+        <nav class="breadcrumb-nav">
+            <a href="@Url.Action("Index")">Launchpads</a>
+            <span class="breadcrumb-sep">›</span>
+            <span>@Model.Name</span>
+        </nav>
+
+        <div class="hero-card">
+            <div class="hero-header">
+                <div class="pad-icon">📡</div>
+                <div>
+                    <h1 class="pad-title">@Model.Name</h1>
+                    <span class="location-pill">📍 @Model.Location</span>
+                </div>
+            </div>
+
+            <div class="specs-grid">
+                <div class="spec-item">
+                    <div class="spec-label">📍 Location</div>
+                    <div class="spec-value-text">@Model.Location</div>
+                </div>
+                <div class="spec-item">
+                    <div class="spec-label">🚀 Capacity</div>
+                    <div class="spec-value">@Model.Capacity<span class="spec-unit">rockets</span></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="detail-actions">
+            <a class="btn-action-lg btn-edit-lg" href="@Url.Action("Edit", new { id = Model.Id })">
+                <svg width="14" height="14" fill="currentColor" viewBox="0 0 16 16">
+                    <path d="M12.146.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1 0 .708l-10 10a.5.5 0 0 1-.168.11l-5 2a.5.5 0 0 1-.65-.65l2-5a.5.5 0 0 1 .11-.168l10-10zM11.207 2.5 13.5 4.793 14.793 3.5 12.5 1.207 11.207 2.5zm1.586 3L10.5 3.207 4 9.707V10h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.293l6.5-6.5zm-9.761 5.175-.106.106-1.528 3.821 3.821-1.528.106-.106-2.293-2.293z"/>
+                </svg>
+                Edit Launchpad
+            </a>
+            <a class="btn-action-lg btn-delete-lg" href="@Url.Action("Delete", new { id = Model.Id })">
+                <svg width="14" height="14" fill="currentColor" viewBox="0 0 16 16">
+                    <path d="M5.5 5.5A.5.5 0 0 1 6 5h4a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-.5.5H6a.5.5 0 0 1-.5-.5v-7zM4.118 4 4 4.059V5h8V4.059L11.882 4H4.118zM2.5 3h11a.5.5 0 0 1 .5.5V4h-12v-.5a.5.5 0 0 1 .5-.5z"/>
+                </svg>
+                Delete Launchpad
+            </a>
+            <a class="btn-action-lg btn-back" href="@Url.Action("Index")">
+                ← Back to Pads
+            </a>
+        </div>
+
+    </div>
+</div>
