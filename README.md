@@ -71,6 +71,10 @@ Then go to `https://localhost:5001` in your browser.
 
 ---
 
-## License
+## 👤 Author
+**Kyle Pillay**  
+Final-year Application Development Student | Emeris  
+📧 Email: kylepillay017@example.com  
+🐙 GitHub: [https://github.com/KylePillay2006](https://github.com/KylePillay2006)  
 
-MIT — see [LICENSE](LICENSE) for details.
+© 2025 Kyle Pillay
