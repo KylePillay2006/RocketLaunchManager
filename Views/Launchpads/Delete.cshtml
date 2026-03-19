@@ -82,8 +82,7 @@
     }
 
     .warning-icon-wrap {
-        width: 52px;
-        height: 52px;
+        width: 52px; height: 52px;
         flex-shrink: 0;
         background: rgba(220,53,69,0.12);
         border: 1px solid rgba(220,53,69,0.3);
@@ -109,14 +108,8 @@
         letter-spacing: 1px;
     }
 
-    .delete-subtitle {
-        font-size: 0.82rem;
-        color: var(--text-muted);
-        margin: 0;
-        line-height: 1.5;
-    }
+    .delete-subtitle { font-size: 0.82rem; color: var(--text-muted); margin: 0; line-height: 1.5; }
 
-    /* Pad summary */
     .pad-summary {
         margin: 1.5rem 2.5rem;
         background: rgba(255,255,255,0.03);
@@ -147,16 +140,22 @@
         gap: 0.4rem;
     }
 
-    .row-value {
-        font-weight: 600;
-        color: var(--text-primary);
-        font-size: 0.9rem;
-    }
+    .row-value { font-weight: 600; color: var(--text-primary); font-size: 0.9rem; }
 
     .location-pill {
         background: rgba(0,212,255,0.1);
         color: var(--accent-cyan);
         border: 1px solid rgba(0,212,255,0.25);
+        border-radius: 20px;
+        padding: 0.15rem 0.65rem;
+        font-size: 0.78rem;
+        font-weight: 500;
+    }
+
+    .rocket-pill {
+        background: rgba(245,166,35,0.1);
+        color: var(--accent-amber);
+        border: 1px solid rgba(245,166,35,0.25);
         border-radius: 20px;
         padding: 0.15rem 0.65rem;
         font-size: 0.78rem;
@@ -178,11 +177,7 @@
         line-height: 1.5;
     }
 
-    .delete-actions {
-        padding: 0 2.5rem 2rem;
-        display: flex;
-        gap: 0.75rem;
-    }
+    .delete-actions { padding: 0 2.5rem 2rem; display: flex; gap: 0.75rem; }
 
     .btn-confirm-delete {
         display: inline-flex;
@@ -225,11 +220,7 @@
         transition: all 0.25s ease;
     }
 
-    .btn-cancel:hover {
-        background: rgba(255,255,255,0.1);
-        color: var(--text-primary);
-        border-color: rgba(255,255,255,0.2);
-    }
+    .btn-cancel:hover { background: rgba(255,255,255,0.1); color: var(--text-primary); border-color: rgba(255,255,255,0.2); }
 </style>
 
 <div class="delete-page">
@@ -263,8 +254,21 @@
                     <span class="row-value"><span class="location-pill">@Model.Location</span></span>
                 </div>
                 <div class="summary-row">
-                    <span class="row-label">🚀 Capacity</span>
+                    <span class="row-label">🔢 Capacity</span>
                     <span class="row-value">@Model.Capacity rockets</span>
+                </div>
+                <div class="summary-row">
+                    <span class="row-label">🚀 Default Rocket</span>
+                    <span class="row-value">
+                        @if (Model.DefaultRocket != null)
+                        {
+                            <span class="rocket-pill">@Model.DefaultRocket.Name</span>
+                        }
+                        else
+                        {
+                            <span style="color:rgba(136,146,164,0.5); font-style:italic; font-size:0.82rem;">Unassigned</span>
+                        }
+                    </span>
                 </div>
             </div>
 

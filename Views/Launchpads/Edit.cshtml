@@ -84,8 +84,7 @@
     }
 
     .form-header-icon {
-        width: 48px;
-        height: 48px;
+        width: 48px; height: 48px;
         background: linear-gradient(135deg, rgba(245,166,35,0.15), rgba(0,212,255,0.1));
         border: 1px solid rgba(245,166,35,0.3);
         border-radius: 10px;
@@ -105,11 +104,7 @@
         letter-spacing: 1px;
     }
 
-    .form-card-subtitle {
-        font-size: 0.8rem;
-        color: var(--text-muted);
-        margin: 0.2rem 0 0;
-    }
+    .form-card-subtitle { font-size: 0.8rem; color: var(--text-muted); margin: 0.2rem 0 0; }
 
     .form-card-body { padding: 2rem 2.5rem; }
 
@@ -170,20 +165,19 @@
         background: #0f2040;
     }
 
-    .field-error {
-        font-size: 0.75rem;
-        color: #ff6b7a;
-        margin-top: 0.35rem;
-        display: flex;
-        align-items: center;
-        gap: 0.3rem;
+    select.form-control-custom {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%238892a4' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 0.9rem center;
+        padding-right: 2.5rem;
+        cursor: pointer;
     }
 
-    .form-divider {
-        height: 1px;
-        background: rgba(255,255,255,0.05);
-        margin: 1.5rem 0;
-    }
+    select.form-control-custom option { background: #0d1b2e; color: var(--text-primary); }
+
+    .field-error { font-size: 0.75rem; color: #ff6b7a; margin-top: 0.35rem; display: flex; align-items: center; gap: 0.3rem; }
+
+    .form-divider { height: 1px; background: rgba(255,255,255,0.05); margin: 1.5rem 0; }
 
     .form-actions { display: flex; gap: 0.75rem; padding-top: 0.5rem; }
 
@@ -206,10 +200,7 @@
         box-shadow: 0 4px 15px rgba(245,166,35,0.3);
     }
 
-    .btn-submit:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 8px 25px rgba(245,166,35,0.45);
-    }
+    .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(245,166,35,0.45); }
 
     .btn-cancel {
         display: inline-flex;
@@ -227,11 +218,7 @@
         transition: all 0.25s ease;
     }
 
-    .btn-cancel:hover {
-        background: rgba(255,255,255,0.1);
-        color: var(--text-primary);
-        border-color: rgba(255,255,255,0.2);
-    }
+    .btn-cancel:hover { background: rgba(255,255,255,0.1); color: var(--text-primary); border-color: rgba(255,255,255,0.2); }
 </style>
 
 <div class="form-page">
@@ -276,9 +263,20 @@
                     <div class="form-section-title">Specifications</div>
 
                     <div class="form-group">
-                        <label asp-for="Capacity" class="form-label-custom">🚀 Capacity (rockets)</label>
-                        <input asp-for="Capacity" class="form-control-custom" placeholder="e.g. 1" />
+                        <label asp-for="Capacity" class="form-label-custom">🔢 Capacity (rockets)</label>
+                        <input asp-for="Capacity" class="form-control-custom" type="number" />
                         <span asp-validation-for="Capacity" class="field-error"></span>
+                    </div>
+
+                    <div class="form-divider"></div>
+                    <div class="form-section-title">Assignment</div>
+
+                    <div class="form-group">
+                        <label asp-for="DefaultRocketId" class="form-label-custom">🚀 Default Rocket</label>
+                        <select asp-for="DefaultRocketId" asp-items="ViewBag.Rockets" class="form-control-custom">
+                            <option value="">— No default rocket —</option>
+                        </select>
+                        <span asp-validation-for="DefaultRocketId" class="field-error"></span>
                     </div>
 
                     <div class="form-actions">

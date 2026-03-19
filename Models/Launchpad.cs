@@ -1,3 +1,4 @@
+// Models/Launchpad.cs
 using System.ComponentModel.DataAnnotations;
 
 namespace RocketLaunchManager.Models
@@ -15,7 +16,11 @@ namespace RocketLaunchManager.Models
         [Range(1, 100)]
         public int Capacity { get; set; }
 
-        // Navigation property
+        [Display(Name = "Default Rocket")]
+        public int? DefaultRocketId { get; set; }
+
+        // Navigation properties
+        public Rocket? DefaultRocket { get; set; }
         public ICollection<Launch> Launches { get; set; } = new List<Launch>();
     }
 }

@@ -58,7 +58,6 @@
     .breadcrumb-nav a:hover { color: #ffc040; }
     .breadcrumb-sep { opacity: 0.4; font-size: 0.7rem; }
 
-    /* Hero card */
     .hero-card {
         background: var(--card-bg);
         border: 1px solid rgba(245,166,35,0.15);
@@ -86,8 +85,7 @@
     }
 
     .pad-icon {
-        width: 60px;
-        height: 60px;
+        width: 60px; height: 60px;
         background: linear-gradient(135deg, rgba(245,166,35,0.15), rgba(0,212,255,0.1));
         border: 1px solid rgba(245,166,35,0.3);
         border-radius: 14px;
@@ -121,10 +119,16 @@
         gap: 0.3rem;
     }
 
-    /* Specs grid */
     .specs-grid {
         display: grid;
         grid-template-columns: 1fr 1fr;
+        gap: 0;
+    }
+
+    /* 3-col row for when there are 3 items */
+    .specs-grid-3 {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
         gap: 0;
     }
 
@@ -134,9 +138,10 @@
         border-bottom: 1px solid rgba(255,255,255,0.05);
     }
 
-    .spec-item:nth-child(2n) { border-right: none; }
-    .spec-item:last-child, .spec-item:nth-last-child(2):nth-child(odd) { border-bottom: none; }
-    .spec-item:nth-last-child(-n+2) { border-bottom: none; }
+    .spec-item:last-child { border-right: none; border-bottom: none; }
+    .specs-grid .spec-item:nth-child(2n) { border-right: none; }
+    .specs-grid .spec-item:nth-last-child(-n+2) { border-bottom: none; }
+    .specs-grid-3 .spec-item:nth-child(3n) { border-right: none; }
 
     .spec-label {
         font-size: 0.68rem;
@@ -173,7 +178,25 @@
         color: var(--text-primary);
     }
 
-    /* Actions */
+    .rocket-pill {
+        background: rgba(245,166,35,0.1);
+        color: var(--accent-amber);
+        border: 1px solid rgba(245,166,35,0.25);
+        border-radius: 20px;
+        padding: 0.2rem 0.85rem;
+        font-size: 0.82rem;
+        font-weight: 500;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+    }
+
+    .no-rocket-text {
+        color: rgba(136,146,164,0.5);
+        font-size: 0.9rem;
+        font-style: italic;
+    }
+
     .detail-actions {
         display: flex;
         gap: 0.75rem;
@@ -253,14 +276,27 @@
                 </div>
             </div>
 
-            <div class="specs-grid">
+            <div class="specs-grid-3">
                 <div class="spec-item">
                     <div class="spec-label">📍 Location</div>
                     <div class="spec-value-text">@Model.Location</div>
                 </div>
                 <div class="spec-item">
-                    <div class="spec-label">🚀 Capacity</div>
+                    <div class="spec-label">🔢 Capacity</div>
                     <div class="spec-value">@Model.Capacity<span class="spec-unit">rockets</span></div>
+                </div>
+                <div class="spec-item">
+                    <div class="spec-label">🚀 Default Rocket</div>
+                    <div class="spec-value-text">
+                        @if (Model.DefaultRocket != null)
+                        {
+                            <span class="rocket-pill">🚀 @Model.DefaultRocket.Name</span>
+                        }
+                        else
+                        {
+                            <span class="no-rocket-text">Unassigned</span>
+                        }
+                    </div>
                 </div>
             </div>
         </div>

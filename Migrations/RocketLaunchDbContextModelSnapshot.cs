@@ -62,6 +62,9 @@ namespace RocketLaunchManager.Migrations
                     b.Property<int>("Capacity")
                         .HasColumnType("int");
 
+                    b.Property<int?>("DefaultRocketId")
+                        .HasColumnType("int");
+
                     b.Property<string>("Location")
                         .IsRequired()
                         .HasMaxLength(200)
@@ -73,6 +76,8 @@ namespace RocketLaunchManager.Migrations
                         .HasColumnType("nvarchar(100)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("DefaultRocketId");
 
                     b.ToTable("Launchpads");
                 });
@@ -86,8 +91,7 @@ namespace RocketLaunchManager.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<string>("Description")
-                        .HasMaxLength(1000)
-                        .HasColumnType("nvarchar(1000)");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<double>("Diameter")
                         .HasColumnType("float");
@@ -96,18 +100,15 @@ namespace RocketLaunchManager.Migrations
                         .HasColumnType("float");
 
                     b.Property<string>("ImageUrl")
-                        .HasMaxLength(500)
-                        .HasColumnType("nvarchar(500)");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Manufacturer")
                         .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<double>("Weight")
                         .HasColumnType("float");
@@ -134,6 +135,16 @@ namespace RocketLaunchManager.Migrations
                     b.Navigation("Launchpad");
 
                     b.Navigation("Rocket");
+                });
+
+            modelBuilder.Entity("RocketLaunchManager.Models.Launchpad", b =>
+                {
+                    b.HasOne("RocketLaunchManager.Models.Rocket", "DefaultRocket")
+                        .WithMany()
+                        .HasForeignKey("DefaultRocketId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("DefaultRocket");
                 });
 
             modelBuilder.Entity("RocketLaunchManager.Models.Launchpad", b =>

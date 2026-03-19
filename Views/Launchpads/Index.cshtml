@@ -194,6 +194,23 @@
         white-space: nowrap;
     }
 
+    .rocket-badge {
+        background: rgba(245,166,35,0.1);
+        color: var(--accent-amber);
+        border: 1px solid rgba(245,166,35,0.25);
+        border-radius: 20px;
+        padding: 0.2rem 0.75rem;
+        font-size: 0.78rem;
+        font-weight: 500;
+        white-space: nowrap;
+    }
+
+    .no-rocket {
+        color: rgba(136,146,164,0.5);
+        font-size: 0.8rem;
+        font-style: italic;
+    }
+
     .capacity-value {
         font-family: 'Exo 2', monospace;
         color: var(--text-muted);
@@ -304,6 +321,9 @@
             <div class="stat-chip">
                 Total Launchpads: <strong>@Model.Count()</strong>
             </div>
+            <div class="stat-chip">
+                With Default Rocket: <strong>@Model.Count(p => p.DefaultRocketId != null)</strong>
+            </div>
         </div>
 
         <div class="table-wrapper">
@@ -313,6 +333,7 @@
                         <th>Pad Name</th>
                         <th>Location</th>
                         <th>Capacity</th>
+                        <th>Default Rocket</th>
                         <th style="text-align:right;">Actions</th>
                     </tr>
                 </thead>
@@ -320,7 +341,7 @@
                     @if (!Model.Any())
                     {
                         <tr>
-                            <td colspan="4">
+                            <td colspan="5">
                                 <div class="empty-state">
                                     <span class="empty-icon">📡</span>
                                     <p>No launchpads registered yet. Add your first pad.</p>
@@ -344,6 +365,16 @@
                                 </td>
                                 <td>
                                     <span class="capacity-value">@pad.Capacity <span>rockets</span></span>
+                                </td>
+                                <td>
+                                    @if (pad.DefaultRocket != null)
+                                    {
+                                        <span class="rocket-badge">🚀 @pad.DefaultRocket.Name</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="no-rocket">— unassigned —</span>
+                                    }
                                 </td>
                                 <td>
                                     <div class="action-buttons">
